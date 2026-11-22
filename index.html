@@ -171,7 +171,7 @@
     .day-header:nth-child(7) { color: #0275d8; }
 
     .cell {
-      height: 115px;
+      height: 120px;
       background: #fff;
       border: 1px solid #eef;
       border-radius: 6px;
@@ -189,6 +189,7 @@
       align-items: center;
       justify-content: space-between;
       height: 18px;
+      flex-shrink: 0;
     }
 
     .date-label {
@@ -252,8 +253,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 18px;
+      height: 17px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .team-name { color: #000000; }
@@ -269,20 +271,44 @@
       font-size: 1.25rem;
       text-align: center;
       box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+      min-height: 28px;
+    }
+
+    .cell-memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 2px;
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
     .cell-memo-badge {
       font-size: 0.58rem;
-      color: #555;
+      color: #444;
       background: #fff8c5;
       border: 1px solid #ffe082;
       padding: 1px 3px;
       border-radius: 3px;
-      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .cell-memo-badge.google-badge {
+      background: #e8f0fe;
+      border-color: #c2d7fa;
+      color: #1967d2;
+    }
+
+    .cell-memo-more {
+      font-size: 0.54rem;
+      color: #666;
+      font-weight: 700;
+      padding-left: 2px;
+      line-height: 1.1;
     }
 
     .shift-A { background-color: var(--shift-a-color); color: #0d47a1; }
@@ -300,13 +326,15 @@
       z-index: 1000;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 16px;
     }
 
     .modal-card {
       background: white;
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
+      max-height: 90vh;
+      overflow-y: auto;
       border-radius: 16px;
       padding: 18px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.25);
@@ -323,6 +351,92 @@
 
     .modal-title { font-size: 1.05rem; font-weight: bold; }
     .modal-close { background: none; border: none; font-size: 1.2rem; font-weight: bold; color: #888; cursor: pointer; }
+
+    /* 등록된 일정 목록 영역 */
+    .existing-events-section {
+      margin-bottom: 12px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .section-subtitle {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .event-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .empty-events-msg {
+      font-size: 0.8rem;
+      color: #999;
+      text-align: center;
+      padding: 10px 0;
+      background: #fafafa;
+      border-radius: 6px;
+    }
+
+    .event-item-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-left: 4px solid #ffc107;
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .event-item-card.is-google {
+      border-left-color: var(--primary-color);
+      background: #f4f8fe;
+    }
+
+    .event-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .event-item-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #222;
+      word-break: break-word;
+    }
+
+    .event-item-meta {
+      font-size: 0.72rem;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    .btn-item-delete {
+      background: #fff;
+      color: #d9534f;
+      border: 1px solid #f5c6cb;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-item-delete:hover {
+      background: #d9534f;
+      color: #fff;
+    }
 
     .modal-memo-section {
       display: flex;
@@ -466,7 +580,7 @@
 
     .modal-textarea {
       width: 100%;
-      height: 64px;
+      height: 60px;
       border: 1px solid #ccc;
       border-radius: 6px;
       padding: 8px;
@@ -482,8 +596,8 @@
       margin-top: 4px;
     }
 
-    .btn-memo-save { background: var(--primary-color); color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: bold; font-size: 0.8rem; cursor: pointer; }
-    .btn-memo-delete { background: #f1f3f5; color: #495057; border: 1px solid #ced4da; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    .btn-memo-save { background: var(--primary-color); color: white; border: none; padding: 7px 16px; border-radius: 6px; font-weight: bold; font-size: 0.82rem; cursor: pointer; }
+    .btn-memo-delete { background: #f1f3f5; color: #495057; border: 1px solid #ced4da; padding: 7px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
 
     .ios-modal-card {
       background: rgba(38, 38, 42, 0.95);
@@ -520,12 +634,13 @@
       h1 { font-size: 1.05rem; margin-bottom: 6px; }
       .config-panel { padding: 6px; }
       .calendar-grid { gap: 2px; }
-      .cell { height: 84px; padding: 1px 2px; }
+      .cell { height: 92px; padding: 1px 2px; }
       .date-label { font-size: 0.8rem; }
       .holiday-name { font-size: 0.48rem; padding: 0 2px; }
       .shift-tag { font-size: 0.58rem; padding: 0 2px; margin-top: 1px; height: 13px; }
       .big-shift-container { font-size: 0.95rem; margin-top: 2px; }
-      .cell-memo-badge { font-size: 0.5rem; padding: 0 2px; }
+      .cell-memo-badge { font-size: 0.48rem; padding: 0 2px; }
+      .cell-memo-more { font-size: 0.46rem; }
     }
   </style>
 </head>
@@ -565,26 +680,34 @@
   </div>
 </div>
 
-<!-- 상세 정보 및 일정/메모 모달 팝업 -->
+<!-- 상세 정보 및 다중 일정/메모 모달 팝업 -->
 <div class="modal-overlay" id="detailModal" onclick="closeModal('detailModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
       <div class="modal-title" id="modalDateTitle">날짜 상세 정보</div>
       <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
     </div>
-    <div id="modalHolidayInfo" style="color: var(--holiday-color); font-weight: bold; margin-bottom: 6px; font-size: 0.85rem;"></div>
+    <div id="modalHolidayInfo" style="color: var(--holiday-color); font-weight: bold; margin-bottom: 8px; font-size: 0.85rem;"></div>
 
+    <!-- 해당 날짜에 등록된 기존 일정 목록 -->
+    <div class="existing-events-section">
+      <div class="section-subtitle">
+        <span>📋 등록된 일정 / 메모</span>
+        <span id="eventCountBadge" style="color: var(--primary-color);">0건</span>
+      </div>
+      <div id="modalEventList" class="event-list-container"></div>
+    </div>
+
+    <!-- 새 일정/메모 추가 섹션 -->
     <div class="modal-memo-section">
-      <!-- 일정 및 메모(제목) 입력 칸 -->
       <div class="memo-group">
         <label class="memo-label">
-          📅 일정 및 메모
+          ➕ 새 일정 / 메모 추가
           <span class="all-day-label">
             <input type="checkbox" id="allDayCheckbox" onchange="toggleTimeInputs()" checked> 하루 종일
           </span>
         </label>
         
-        <!-- 24시간 전체 선택 가능하도록 수정된 시간 선택 드롭다운 -->
         <div id="timeSelectorContainer" class="time-selector-row" style="display: none; margin-top: 4px;">
           <select id="startTimeSelect">
             <option value="00:00">오전 12:00</option>
@@ -641,17 +764,16 @@
           </select>
         </div>
 
-        <textarea id="modalMemoInput" class="modal-textarea" placeholder="일정 또는 메모 내용을 입력하세요..."></textarea>
+        <textarea id="modalMemoInput" class="modal-textarea" placeholder="새 일정 또는 메모 내용을 입력하세요..."></textarea>
       </div>
 
-      <!-- 날짜 고르는 기간 지정 칸 -->
+      <!-- 날짜 기간 지정 칸 -->
       <div class="date-range-picker-box">
         <div class="date-inputs-row">
           <div id="startDateField" class="date-input-field active" onclick="toggleMiniCalendar('start')">시작일</div>
           <span>~</span>
           <div id="endDateField" class="date-input-field" onclick="toggleMiniCalendar('end')">종료일</div>
         </div>
-        <!-- 소형 달력 드롭다운 -->
         <div id="miniCalendarDropdown" class="mini-calendar-dropdown" style="display: none;">
           <div class="mini-cal-header">
             <button onclick="changeMiniCalMonth(-1)">❮</button>
@@ -672,8 +794,8 @@
       </div>
 
       <div class="memo-btn-group">
-        <button class="btn-memo-delete" onclick="deleteCurrentData()">삭제</button>
-        <button class="btn-memo-save" onclick="saveCurrentData()">저장</button>
+        <button class="btn-memo-delete" onclick="deleteAllForDate()">이 날 전체 삭제</button>
+        <button class="btn-memo-save" onclick="addNewEventData()">일정 추가</button>
       </div>
     </div>
   </div>
@@ -699,19 +821,79 @@
 </div>
 
 <script>
-  const CLIENT_ID = '496174598799-sae1kqjk7tq0c4vf4cees0ad7qhdnsbf.apps.googleusercontent.com'; // 본인의 클라이언트 ID 입력
-  const SCOPES = 'https://www.googleapis.com/auth/calendar'; 
+  const CLIENT_ID = '496174598799-sae1kqjk7tq0c4vf4cees0ad7qhdnsbf.apps.googleusercontent.com';
+  const SCOPES = 'https://www.googleapis.com/auth/calendar';
+  const STORAGE_KEY = 'shift_calendar_events_v2';
+
   let tokenClient;
-  let googleEventsCache = {}; 
-  let googleEventIdsCache = {}; 
-  let googleEventDetailsCache = {}; 
+  // 날짜별 구글 이벤트 배열: { 'YYYY-MM-DD': [ { id, googleEventId, title, startDate, endDate, isAllDay, startTime, endTime } ] }
+  let googleEventsByDate = {};
 
   let selectedStartDate = '';
   let selectedEndDate = '';
-  let activeSelectingField = 'start'; 
+  let activeSelectingField = 'start';
   let miniCalYear = new Date().getFullYear();
   let miniCalMonth = new Date().getMonth();
 
+  // --- 로컬 다중 일정 저장소 관리 및 기존 단일 메모 마이그레이션 ---
+  function getLocalEventsMap() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveLocalEventsMap(map) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+  }
+
+  function migrateLegacyMemos() {
+    const map = getLocalEventsMap();
+    let changed = false;
+    const keysToRemove = [];
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('memo_')) {
+        const dateStr = key.replace('memo_', '');
+        const text = localStorage.getItem(key);
+        if (text && text.trim()) {
+          if (!map[dateStr]) map[dateStr] = [];
+          const exists = map[dateStr].some(ev => ev.title === text.trim());
+          if (!exists) {
+            map[dateStr].push({
+              id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              title: text.trim(),
+              startDate: dateStr,
+              endDate: dateStr,
+              isAllDay: true,
+              startTime: '',
+              endTime: ''
+            });
+          }
+          changed = true;
+        }
+        keysToRemove.push(key);
+      }
+    }
+
+    if (changed) saveLocalEventsMap(map);
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  }
+
+  // 특정 날짜의 통합 일정 목록 반환 (구글 연동 중이면 구글 이벤트 우선, 미연동 시 로컬 이벤트)
+  function getEventsForDate(dateStr) {
+    const isGoogleLinked = (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null);
+    if (isGoogleLinked) {
+      return googleEventsByDate[dateStr] || [];
+    }
+    const localMap = getLocalEventsMap();
+    return localMap[dateStr] || [];
+  }
+
+  // --- 구글 API 초기화 ---
   function gapiLoaded() {
     gapi.load('client', initializeGapiClient);
   }
@@ -783,9 +965,7 @@
     gapi.client.setToken(null);
     localStorage.removeItem('g_access_token');
     localStorage.removeItem('g_token_expires_at');
-    googleEventsCache = {};
-    googleEventIdsCache = {};
-    googleEventDetailsCache = {};
+    googleEventsByDate = {};
     setLinkedButtonState(false);
     renderCalendar();
   }
@@ -824,6 +1004,7 @@
     tokenClient.requestAccessToken({ prompt: 'select_account' });
   }
 
+  // --- UI 컨트롤 ---
   function toggleTimeInputs() {
     const isAllDay = document.getElementById('allDayCheckbox').checked;
     const timeContainer = document.getElementById('timeSelectorContainer');
@@ -880,9 +1061,7 @@
 
       const cellDateStr = `${miniCalYear}-${String(miniCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-      if (cellDateStr === selectedStartDate && cellDateStr === selectedEndDate) {
-        cell.classList.add('selected');
-      } else if (cellDateStr === selectedStartDate || cellDateStr === selectedEndDate) {
+      if (cellDateStr === selectedStartDate || cellDateStr === selectedEndDate) {
         cell.classList.add('selected');
       } else if (selectedStartDate && selectedEndDate && cellDateStr > selectedStartDate && cellDateStr < selectedEndDate) {
         cell.classList.add('in-range');
@@ -924,6 +1103,7 @@
     return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
   }
 
+  // --- 구글 캘린더 일정 불러오기 (다중 일정 지원) ---
   async function fetchAndRenderGoogleEvents() {
     if (!gapi.client || gapi.client.getToken() === null) return;
 
@@ -947,197 +1127,257 @@
         'orderBy': 'startTime',
       });
 
-      googleEventsCache = {};
-      googleEventIdsCache = {};
-      googleEventDetailsCache = {};
+      googleEventsByDate = {};
       const items = response.result.items || [];
       
       items.forEach(event => {
-        let startStr = event.start.date || (event.start.dateTime ? event.start.dateTime.split('T')[0] : null);
+        const startStr = event.start.date || (event.start.dateTime ? event.start.dateTime.split('T')[0] : null);
         let endStr = event.end.date || (event.end.dateTime ? event.end.dateTime.split('T')[0] : null);
 
         if (startStr) {
-          let eventVal = event.summary || '';
+          const title = event.summary || '(제목 없음)';
           if (!endStr) endStr = startStr;
 
           let realEndStr = endStr;
           if (event.end.date && endStr !== startStr) {
-            let tempLast = parseSafeDate(endStr);
+            const tempLast = parseSafeDate(endStr);
             tempLast.setDate(tempLast.getDate() - 1);
             realEndStr = formatDate(tempLast);
           } else if (event.end.dateTime) {
-            let tempLast = parseSafeDate(endStr);
-            if (tempLast.getHours() === 0 && tempLast.getMinutes() === 0) {
+            const endDt = new Date(event.end.dateTime);
+            if (endDt.getHours() === 0 && endDt.getMinutes() === 0 && endStr !== startStr) {
+              const tempLast = parseSafeDate(endStr);
               tempLast.setDate(tempLast.getDate() - 1);
               realEndStr = formatDate(tempLast);
             }
           }
+
+          const isAllDay = !!event.start.date;
+          const startTime = (!isAllDay && event.start.dateTime) ? event.start.dateTime.split('T')[1].substring(0, 5) : '';
+          const endTime = (!isAllDay && event.end.dateTime) ? event.end.dateTime.split('T')[1].substring(0, 5) : '';
 
           let curr = parseSafeDate(startStr);
           let last = parseSafeDate(realEndStr);
           if (last < curr) last = new Date(curr);
 
           while (curr <= last) {
-            let dateStr = formatDate(curr);
-            
-            if (eventVal) {
-              localStorage.setItem('memo_' + dateStr, eventVal);
-            }
+            const dateStr = formatDate(curr);
+            if (!googleEventsByDate[dateStr]) googleEventsByDate[dateStr] = [];
 
-            googleEventsCache[dateStr] = eventVal;
-            googleEventDetailsCache[dateStr] = {
+            googleEventsByDate[dateStr].push({
+              id: event.id,
+              googleEventId: event.id,
+              title: title,
               startDate: startStr,
               endDate: realEndStr,
-              isAllDay: !!event.start.date,
-              startDateTime: event.start.dateTime || '',
-              endDateTime: event.end.dateTime || '',
-              eventId: event.id
-            };
-
-            if (!googleEventIdsCache[dateStr]) googleEventIdsCache[dateStr] = [];
-            if (!googleEventIdsCache[dateStr].includes(event.id)) {
-              googleEventIdsCache[dateStr].push(event.id);
-            }
+              isAllDay: isAllDay,
+              startTime: startTime,
+              endTime: endTime,
+              isGoogle: true
+            });
 
             curr.setDate(curr.getDate() + 1);
           }
         }
       });
+
       renderCalendar();
+      if (document.getElementById('detailModal').style.display === 'flex' && activeModalDateStr) {
+        renderModalEventList(activeModalDateStr);
+      }
     } catch (err) {
       console.error('구글 캘린더 일정 불러오기 오류:', err);
     }
   }
 
-  async function saveCurrentData() {
+  // --- 새 일정 추가 (기존 일정 유지하고 누적 추가) ---
+  async function addNewEventData() {
     if (!activeModalDateStr) return;
     const memoText = document.getElementById('modalMemoInput').value.trim();
-    const isAllDay = document.getElementById('allDayCheckbox').checked;
-    
-    let curr = parseSafeDate(selectedStartDate);
-    let last = parseSafeDate(selectedEndDate);
-    if (last < curr) last = new Date(curr);
-
-    while (curr <= last) {
-      let dStr = formatDate(curr);
-      if (memoText) {
-        localStorage.setItem('memo_' + dStr, memoText);
-      } else {
-        localStorage.removeItem('memo_' + dStr);
-      }
-      curr.setDate(curr.getDate() + 1);
-    }
-    
-    renderCalendar();
-
-    if (gapi.client && gapi.client.getToken() !== null) {
-      let startTime = null;
-      let endTime = null;
-
-      if (!isAllDay) {
-        startTime = document.getElementById('startTimeSelect').value;
-        endTime = document.getElementById('endTimeSelect').value;
-      }
-
-      await syncSingleEventToGoogleCalendar(activeModalDateStr, memoText, isAllDay, startTime, endTime);
-    } else {
-      if (memoText) {
-        alert('지정한 기간 동안 기기 메모에 일정이 저장되었습니다.');
-      }
-      closeModal('detailModal');
-    }
-  }
-
-  async function deleteCurrentData() {
-    if (!activeModalDateStr) return;
-
-    let curr = parseSafeDate(selectedStartDate);
-    let last = parseSafeDate(selectedEndDate);
-    if (last < curr) last = new Date(curr);
-
-    while (curr <= last) {
-      localStorage.removeItem('memo_' + formatDate(curr));
-      curr.setDate(curr.getDate() + 1);
-    }
-    document.getElementById('modalMemoInput').value = '';
-
-    if (gapi.client && gapi.client.getToken() !== null) {
-      const eventIds = googleEventIdsCache[activeModalDateStr];
-      if (eventIds && eventIds.length > 0) {
-        try {
-          for (const eventId of eventIds) {
-            await gapi.client.calendar.events.delete({
-              'calendarId': 'primary',
-              'eventId': eventId
-            });
-          }
-        } catch (err) {
-          console.error('구글 캘린더 일정 삭제 오류:', err);
-        }
-      }
-      
-      delete googleEventsCache[activeModalDateStr];
-      delete googleEventIdsCache[activeModalDateStr];
-      delete googleEventDetailsCache[activeModalDateStr];
-      
-      alert('일정이 삭제되었습니다.');
-      await fetchAndRenderGoogleEvents();
-    } else {
-      alert('메모가 삭제되었습니다.');
-      renderCalendar();
-    }
-
-    closeModal('detailModal');
-  }
-
-  async function syncSingleEventToGoogleCalendar(dateStr, memoText, isAllDay, startTime, endTime) {
-    const existingIds = googleEventIdsCache[dateStr] || [];
-    for (const oldId of existingIds) {
-      try {
-        await gapi.client.calendar.events.delete({
-          'calendarId': 'primary',
-          'eventId': oldId
-        });
-      } catch (e) {
-        console.error('기존 이벤트 삭제 실패:', e);
-      }
-    }
-
     if (!memoText) {
-      closeModal('detailModal');
-      await fetchAndRenderGoogleEvents();
+      alert('일정 또는 메모 내용을 입력해 주세요.');
       return;
     }
 
-    let event = {
-      'summary': memoText,
-      'description': `메모: ${memoText}`
-    };
+    const isAllDay = document.getElementById('allDayCheckbox').checked;
+    const startTime = isAllDay ? '' : document.getElementById('startTimeSelect').value;
+    const endTime = isAllDay ? '' : document.getElementById('endTimeSelect').value;
 
-    if (isAllDay) {
-      event.start = { 'date': selectedStartDate };
-      let endDateObj = parseSafeDate(selectedEndDate);
-      endDateObj.setDate(endDateObj.getDate() + 1); 
-      event.end = { 'date': formatDate(endDateObj) };
+    const isGoogleLinked = (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null);
+
+    if (isGoogleLinked) {
+      const eventResource = {
+        'summary': memoText,
+        'description': `교대달력 등록 일정`
+      };
+
+      if (isAllDay) {
+        eventResource.start = { 'date': selectedStartDate };
+        const endDateObj = parseSafeDate(selectedEndDate);
+        endDateObj.setDate(endDateObj.getDate() + 1);
+        eventResource.end = { 'date': formatDate(endDateObj) };
+      } else {
+        eventResource.start = { 'dateTime': `${selectedStartDate}T${startTime}:00+09:00` };
+        eventResource.end = { 'dateTime': `${selectedEndDate}T${endTime}:00+09:00` };
+      }
+
+      try {
+        await gapi.client.calendar.events.insert({
+          'calendarId': 'primary',
+          'resource': eventResource,
+        });
+        document.getElementById('modalMemoInput').value = '';
+        await fetchAndRenderGoogleEvents();
+      } catch (err) {
+        console.error('구글 캘린더 등록 오류:', err);
+        alert('구글 캘린더 등록 중 오류가 발생했습니다.');
+      }
     } else {
-      event.start = { 'dateTime': `${selectedStartDate}T${startTime}:00+09:00` };
-      event.end = { 'dateTime': `${selectedEndDate}T${endTime}:00+09:00` };
-    }
+      // 로컬 저장소에 새 일정 객체 추가 (기존 배열 유지)
+      const localMap = getLocalEventsMap();
+      const groupId = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
 
-    try {
-      await gapi.client.calendar.events.insert({
-        'calendarId': 'primary',
-        'resource': event,
-      });
-      alert(`구글 캘린더에 지정 기간 동안 일정이 저장되었습니다!`);
-      closeModal('detailModal');
-      await fetchAndRenderGoogleEvents(); 
-    } catch (err) {
-      console.error('구글 캘린더 등록 오류:', err);
-      alert('구글 캘린더 동기화 중 오류가 발생했습니다.');
+      let curr = parseSafeDate(selectedStartDate);
+      let last = parseSafeDate(selectedEndDate);
+      if (last < curr) last = new Date(curr);
+
+      while (curr <= last) {
+        const dStr = formatDate(curr);
+        if (!localMap[dStr]) localMap[dStr] = [];
+        localMap[dStr].push({
+          id: groupId,
+          title: memoText,
+          startDate: selectedStartDate,
+          endDate: selectedEndDate,
+          isAllDay: isAllDay,
+          startTime: startTime,
+          endTime: endTime,
+          isGoogle: false
+        });
+        curr.setDate(curr.getDate() + 1);
+      }
+
+      saveLocalEventsMap(localMap);
+      document.getElementById('modalMemoInput').value = '';
+      renderCalendar();
+      renderModalEventList(activeModalDateStr);
     }
   }
 
+  // --- 개별 일정 삭제 ---
+  async function deleteSingleEvent(eventId, isGoogle) {
+    if (!confirm('이 일정을 삭제하시겠습니까?')) return;
+
+    if (isGoogle && typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null) {
+      try {
+        await gapi.client.calendar.events.delete({
+          'calendarId': 'primary',
+          'eventId': eventId
+        });
+        await fetchAndRenderGoogleEvents();
+      } catch (err) {
+        console.error('구글 캘린더 일정 삭제 오류:', err);
+        alert('구글 일정 삭제 중 오류가 발생했습니다.');
+      }
+    } else {
+      // 로컬 일정은 같은 id(기간 일정 포함)를 모든 날짜에서 제거
+      const localMap = getLocalEventsMap();
+      for (const dStr of Object.keys(localMap)) {
+        localMap[dStr] = localMap[dStr].filter(ev => ev.id !== eventId);
+        if (localMap[dStr].length === 0) {
+          delete localMap[dStr];
+        }
+      }
+      saveLocalEventsMap(localMap);
+      renderCalendar();
+      renderModalEventList(activeModalDateStr);
+    }
+  }
+
+  // --- 선택한 날짜의 일정 전체 삭제 ---
+  async function deleteAllForDate() {
+    if (!activeModalDateStr) return;
+    const events = getEventsForDate(activeModalDateStr);
+    if (events.length === 0) {
+      alert('삭제할 일정이 없습니다.');
+      return;
+    }
+
+    if (!confirm(`이 날짜에 표시된 일정 ${events.length}건을 모두 삭제하시겠습니까?`)) return;
+
+    const isGoogleLinked = (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null);
+
+    if (isGoogleLinked) {
+      const uniqueIds = [...new Set(events.map(e => e.googleEventId).filter(Boolean))];
+      for (const gId of uniqueIds) {
+        try {
+          await gapi.client.calendar.events.delete({
+            'calendarId': 'primary',
+            'eventId': gId
+          });
+        } catch (err) {
+          console.error('구글 일정 일괄 삭제 오류:', err);
+        }
+      }
+      await fetchAndRenderGoogleEvents();
+    } else {
+      const localMap = getLocalEventsMap();
+      delete localMap[activeModalDateStr];
+      saveLocalEventsMap(localMap);
+      renderCalendar();
+      renderModalEventList(activeModalDateStr);
+    }
+  }
+
+  // --- 모달 내 기존 일정 목록 렌더링 ---
+  function renderModalEventList(dateStr) {
+    const listContainer = document.getElementById('modalEventList');
+    const countBadge = document.getElementById('eventCountBadge');
+    const events = getEventsForDate(dateStr);
+
+    countBadge.innerText = `${events.length}건`;
+    listContainer.innerHTML = '';
+
+    if (events.length === 0) {
+      listContainer.innerHTML = '<div class="empty-events-msg">등록된 일정이 없습니다. 아래에서 새 일정을 추가해 보세요.</div>';
+      return;
+    }
+
+    events.forEach(ev => {
+      const card = document.createElement('div');
+      card.className = 'event-item-card' + (ev.isGoogle ? ' is-google' : '');
+
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'event-item-info';
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'event-item-title';
+      titleDiv.innerText = ev.title;
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'event-item-meta';
+      const timeText = ev.isAllDay ? '하루 종일' : `${ev.startTime} ~ ${ev.endTime}`;
+      const rangeText = (ev.startDate && ev.endDate && ev.startDate !== ev.endDate)
+        ? ` · ${ev.startDate.slice(5)} ~ ${ev.endDate.slice(5)}`
+        : '';
+      const sourceText = ev.isGoogle ? '구글 캘린더' : '기기 메모';
+      metaDiv.innerText = `${timeText}${rangeText} (${sourceText})`;
+
+      infoDiv.appendChild(titleDiv);
+      infoDiv.appendChild(metaDiv);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-item-delete';
+      delBtn.innerText = '삭제';
+      delBtn.onclick = () => deleteSingleEvent(ev.id, ev.isGoogle);
+
+      card.appendChild(infoDiv);
+      card.appendChild(delBtn);
+      listContainer.appendChild(card);
+    });
+  }
+
+  // --- 교대 근무 및 달력 렌더링 로직 ---
   let currentDate = new Date();
   let today = new Date();
   let pickerYear = new Date().getFullYear();
@@ -1435,23 +1675,44 @@
         cell.appendChild(bigTag);
       }
 
-      const badgeText = googleEventsCache[dateString] || localStorage.getItem('memo_' + dateString);
-      if (badgeText) {
-        const memoBadge = document.createElement('div');
-        memoBadge.classList.add('cell-memo-badge');
-        memoBadge.innerText = `📝 ${badgeText}`;
-        cell.appendChild(memoBadge);
+      // 다중 메모/일정 배지 표시
+      const dayEvents = getEventsForDate(dateString);
+      if (dayEvents.length > 0) {
+        const memoListEl = document.createElement('div');
+        memoListEl.className = 'cell-memo-list';
+
+        // 전체조 보기일 때는 칸이 좁으므로 최대 1개 + 외 N건, 특정 조 선택 시 최대 2개 + 외 N건 표시
+        const maxVisible = (myTeam === 0) ? 1 : 2;
+        const visibleEvents = dayEvents.slice(0, maxVisible);
+
+        visibleEvents.forEach(ev => {
+          const memoBadge = document.createElement('div');
+          memoBadge.classList.add('cell-memo-badge');
+          if (ev.isGoogle) memoBadge.classList.add('google-badge');
+          const prefix = ev.isAllDay ? '📝' : `⏰${ev.startTime}`;
+          memoBadge.innerText = `${prefix} ${ev.title}`;
+          memoListEl.appendChild(memoBadge);
+        });
+
+        if (dayEvents.length > maxVisible) {
+          const moreEl = document.createElement('div');
+          moreEl.className = 'cell-memo-more';
+          moreEl.innerText = `+${dayEvents.length - maxVisible}건 더보기`;
+          memoListEl.appendChild(moreEl);
+        }
+
+        cell.appendChild(memoListEl);
       }
 
       cell.addEventListener('click', () => {
-        openDetailModal(`${year}년 ${month + 1}월 ${date}일`, dateString, holidayName, shiftsForDay, myTeam);
+        openDetailModal(`${year}년 ${month + 1}월 ${date}일`, dateString, holidayName);
       });
 
       grid.appendChild(cell);
     }
   }
 
-  function openDetailModal(dateTitle, dateStr, holidayName, shifts, myTeam) {
+  function openDetailModal(dateTitle, dateStr, holidayName) {
     activeModalDateStr = dateStr;
     document.getElementById('modalDateTitle').innerText = dateTitle;
     const holiEl = document.getElementById('modalHolidayInfo');
@@ -1462,31 +1723,19 @@
       holiEl.style.display = 'none';
     }
 
-    const detail = googleEventDetailsCache[dateStr];
-    if (detail && detail.startDate && detail.endDate) {
-      selectedStartDate = detail.startDate;
-      selectedEndDate = detail.endDate;
-    } else {
-      selectedStartDate = dateStr;
-      selectedEndDate = dateStr;
-    }
+    // 기존 일정 목록 렌더링
+    renderModalEventList(dateStr);
+
+    // 새 일정 입력 폼 초기화
+    selectedStartDate = dateStr;
+    selectedEndDate = dateStr;
     updateDateFieldsDisplay();
     document.getElementById('miniCalendarDropdown').style.display = 'none';
+    document.getElementById('modalMemoInput').value = '';
 
-    document.getElementById('modalMemoInput').value = googleEventsCache[dateStr] || localStorage.getItem('memo_' + dateStr) || '';
-    
     const allDayCheckbox = document.getElementById('allDayCheckbox');
-    if (detail && !detail.isAllDay && detail.startDateTime) {
-      allDayCheckbox.checked = false;
-      document.getElementById('timeSelectorContainer').style.display = 'flex';
-      try {
-        document.getElementById('startTimeSelect').value = detail.startDateTime.split('T')[1].substring(0, 5);
-        document.getElementById('endTimeSelect').value = detail.endDateTime.split('T')[1].substring(0, 5);
-      } catch (e) {}
-    } else {
-      allDayCheckbox.checked = true;
-      document.getElementById('timeSelectorContainer').style.display = 'none';
-    }
+    allDayCheckbox.checked = true;
+    document.getElementById('timeSelectorContainer').style.display = 'none';
 
     document.getElementById('detailModal').style.display = 'flex';
   }
@@ -1551,6 +1800,7 @@
   }
 
   function initApp() {
+    migrateLegacyMemos();
     today = new Date();
     const savedYear = sessionStorage.getItem('currentYear');
     const savedMonth = sessionStorage.getItem('currentMonth');
