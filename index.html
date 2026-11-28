@@ -171,7 +171,7 @@
     .day-header:nth-child(7) { color: #0275d8; }
 
     .cell {
-      height: 120px;
+      height: 124px;
       background: #fff;
       border: 1px solid #eef;
       border-radius: 6px;
@@ -246,14 +246,14 @@
     }
 
     .shift-tag {
-      font-size: 0.68rem;
-      padding: 1px 3px;
-      margin-top: 2px;
+      font-size: 0.66rem;
+      padding: 0 3px;
+      margin-top: 1px;
       border-radius: 3px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 17px;
+      height: 15px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -268,10 +268,10 @@
       margin-top: 2px;
       border-radius: 6px;
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       text-align: center;
       box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
-      min-height: 28px;
+      min-height: 24px;
     }
 
     .cell-memo-list {
@@ -284,7 +284,7 @@
     }
 
     .cell-memo-badge {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       color: #444;
       background: #fff8c5;
       border: 1px solid #ffe082;
@@ -304,7 +304,7 @@
     }
 
     .cell-memo-more {
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       color: #666;
       font-weight: 700;
       padding-left: 2px;
@@ -352,7 +352,6 @@
     .modal-title { font-size: 1.05rem; font-weight: bold; }
     .modal-close { background: none; border: none; font-size: 1.2rem; font-weight: bold; color: #888; cursor: pointer; }
 
-    /* 등록된 일정 목록 영역 */
     .existing-events-section {
       margin-bottom: 12px;
       border-bottom: 1px solid #eee;
@@ -634,10 +633,10 @@
       h1 { font-size: 1.05rem; margin-bottom: 6px; }
       .config-panel { padding: 6px; }
       .calendar-grid { gap: 2px; }
-      .cell { height: 92px; padding: 1px 2px; }
+      .cell { height: 96px; padding: 1px 2px; }
       .date-label { font-size: 0.8rem; }
       .holiday-name { font-size: 0.48rem; padding: 0 2px; }
-      .shift-tag { font-size: 0.58rem; padding: 0 2px; margin-top: 1px; height: 13px; }
+      .shift-tag { font-size: 0.55rem; padding: 0 2px; margin-top: 1px; height: 12px; }
       .big-shift-container { font-size: 0.95rem; margin-top: 2px; }
       .cell-memo-badge { font-size: 0.48rem; padding: 0 2px; }
       .cell-memo-more { font-size: 0.46rem; }
@@ -826,7 +825,6 @@
   const STORAGE_KEY = 'shift_calendar_events_v2';
 
   let tokenClient;
-  // 날짜별 구글 이벤트 배열: { 'YYYY-MM-DD': [ { id, googleEventId, title, startDate, endDate, isAllDay, startTime, endTime } ] }
   let googleEventsByDate = {};
 
   let selectedStartDate = '';
@@ -835,7 +833,14 @@
   let miniCalYear = new Date().getFullYear();
   let miniCalMonth = new Date().getMonth();
 
-  // --- 로컬 다중 일정 저장소 관리 및 기존 단일 메모 마이그레이션 ---
+  function isGoogleConnected() {
+    const savedToken = localStorage.getItem('g_access_token');
+    const expiresAt = parseInt(localStorage.getItem('g_token_expires_at') || '0', 10);
+    const hasValidStoredToken = !!(savedToken && Date.now() < expiresAt);
+    const hasGapiToken = !!(typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null);
+    return hasGapiToken || hasValidStoredToken;
+  }
+
   function getLocalEventsMap() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -883,18 +888,16 @@
     keysToRemove.forEach(k => localStorage.removeItem(k));
   }
 
-  // 특정 날짜의 통합 일정 목록 반환 (구글 연동 중이면 구글 이벤트 우선, 미연동 시 로컬 이벤트)
   function getEventsForDate(dateStr) {
-    const isGoogleLinked = (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null);
-    if (isGoogleLinked) {
+    if (isGoogleConnected()) {
       return googleEventsByDate[dateStr] || [];
     }
     const localMap = getLocalEventsMap();
     return localMap[dateStr] || [];
   }
 
-  // --- 구글 API 초기화 ---
   function gapiLoaded() {
+    if (typeof gapi === 'undefined') return;
     gapi.load('client', initializeGapiClient);
   }
 
@@ -904,10 +907,10 @@
     });
 
     const savedToken = localStorage.getItem('g_access_token');
-    const expiresAt = localStorage.getItem('g_token_expires_at');
+    const expiresAt = parseInt(localStorage.getItem('g_token_expires_at') || '0', 10);
 
     if (savedToken && expiresAt) {
-      if (Date.now() > parseInt(expiresAt, 10)) {
+      if (Date.now() > expiresAt) {
         silentRefreshToken();
       } else {
         gapi.client.setToken({ access_token: savedToken });
@@ -928,6 +931,9 @@
       const expiresAt = Date.now() + (resp.expires_in * 1000);
       localStorage.setItem('g_access_token', resp.access_token);
       localStorage.setItem('g_token_expires_at', expiresAt);
+      if (typeof gapi !== 'undefined' && gapi.client) {
+        gapi.client.setToken({ access_token: resp.access_token });
+      }
 
       setLinkedButtonState(true);
       await fetchAndRenderGoogleEvents();
@@ -937,6 +943,7 @@
   }
 
   function gisLoaded() {
+    if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) return;
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
       scope: SCOPES,
@@ -962,7 +969,9 @@
   }
 
   function handleLogoutState() {
-    gapi.client.setToken(null);
+    if (typeof gapi !== 'undefined' && gapi.client) {
+      gapi.client.setToken(null);
+    }
     localStorage.removeItem('g_access_token');
     localStorage.removeItem('g_token_expires_at');
     googleEventsByDate = {};
@@ -976,25 +985,36 @@
       return;
     }
 
-    const token = gapi.client.getToken();
-    
-    if (token !== null) {
+    const activeToken = (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken())
+      ? gapi.client.getToken().access_token
+      : localStorage.getItem('g_access_token');
+
+    if (isGoogleConnected() && activeToken) {
       if (confirm('구글 계정 연동을 해제하시겠습니까?')) {
-        google.accounts.oauth2.revoke(token.access_token, () => {
+        if (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+          google.accounts.oauth2.revoke(activeToken, () => {
+            handleLogoutState();
+            alert('구글 연동이 해제되었습니다.');
+          });
+        } else {
           handleLogoutState();
           alert('구글 연동이 해제되었습니다.');
-        });
+        }
       }
       return;
     }
 
     tokenClient.callback = async (resp) => {
       if (resp.error !== undefined) {
-        throw (resp);
+        alert('구글 로그인 중 오류가 발생했습니다.');
+        return;
       }
       const expiresAt = Date.now() + (resp.expires_in * 1000);
       localStorage.setItem('g_access_token', resp.access_token);
       localStorage.setItem('g_token_expires_at', expiresAt);
+      if (typeof gapi !== 'undefined' && gapi.client) {
+        gapi.client.setToken({ access_token: resp.access_token });
+      }
 
       setLinkedButtonState(true);
       alert('구글 계정이 성공적으로 연동되었습니다!');
@@ -1004,7 +1024,6 @@
     tokenClient.requestAccessToken({ prompt: 'select_account' });
   }
 
-  // --- UI 컨트롤 ---
   function toggleTimeInputs() {
     const isAllDay = document.getElementById('allDayCheckbox').checked;
     const timeContainer = document.getElementById('timeSelectorContainer');
@@ -1103,12 +1122,11 @@
     return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
   }
 
-  // --- 구글 캘린더 일정 불러오기 (다중 일정 지원) ---
   async function fetchAndRenderGoogleEvents() {
-    if (!gapi.client || gapi.client.getToken() === null) return;
+    if (!isGoogleConnected() || !gapi.client || !gapi.client.calendar) return;
 
-    const expiresAt = localStorage.getItem('g_token_expires_at');
-    if (expiresAt && Date.now() > parseInt(expiresAt, 10)) {
+    const expiresAt = parseInt(localStorage.getItem('g_token_expires_at') || '0', 10);
+    if (expiresAt && Date.now() > expiresAt) {
       silentRefreshToken();
       return;
     }
@@ -1190,7 +1208,6 @@
     }
   }
 
-  // --- 새 일정 추가 (기존 일정 유지하고 누적 추가) ---
   async function addNewEventData() {
     if (!activeModalDateStr) return;
     const memoText = document.getElementById('modalMemoInput').value.trim();
@@ -1203,12 +1220,10 @@
     const startTime = isAllDay ? '' : document.getElementById('startTimeSelect').value;
     const endTime = isAllDay ? '' : document.getElementById('endTimeSelect').value;
 
-    const isGoogleLinked = (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null);
-
-    if (isGoogleLinked) {
+    if (isGoogleConnected() && gapi.client && gapi.client.calendar) {
       const eventResource = {
         'summary': memoText,
-        'description': `교대달력 등록 일정`
+        'description': '교대달력 등록 일정'
       };
 
       if (isAllDay) {
@@ -1233,7 +1248,6 @@
         alert('구글 캘린더 등록 중 오류가 발생했습니다.');
       }
     } else {
-      // 로컬 저장소에 새 일정 객체 추가 (기존 배열 유지)
       const localMap = getLocalEventsMap();
       const groupId = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
 
@@ -1264,11 +1278,10 @@
     }
   }
 
-  // --- 개별 일정 삭제 ---
   async function deleteSingleEvent(eventId, isGoogle) {
     if (!confirm('이 일정을 삭제하시겠습니까?')) return;
 
-    if (isGoogle && typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null) {
+    if (isGoogle && isGoogleConnected() && gapi.client && gapi.client.calendar) {
       try {
         await gapi.client.calendar.events.delete({
           'calendarId': 'primary',
@@ -1280,7 +1293,6 @@
         alert('구글 일정 삭제 중 오류가 발생했습니다.');
       }
     } else {
-      // 로컬 일정은 같은 id(기간 일정 포함)를 모든 날짜에서 제거
       const localMap = getLocalEventsMap();
       for (const dStr of Object.keys(localMap)) {
         localMap[dStr] = localMap[dStr].filter(ev => ev.id !== eventId);
@@ -1294,7 +1306,6 @@
     }
   }
 
-  // --- 선택한 날짜의 일정 전체 삭제 ---
   async function deleteAllForDate() {
     if (!activeModalDateStr) return;
     const events = getEventsForDate(activeModalDateStr);
@@ -1305,9 +1316,7 @@
 
     if (!confirm(`이 날짜에 표시된 일정 ${events.length}건을 모두 삭제하시겠습니까?`)) return;
 
-    const isGoogleLinked = (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken() !== null);
-
-    if (isGoogleLinked) {
+    if (isGoogleConnected() && gapi.client && gapi.client.calendar) {
       const uniqueIds = [...new Set(events.map(e => e.googleEventId).filter(Boolean))];
       for (const gId of uniqueIds) {
         try {
@@ -1329,7 +1338,6 @@
     }
   }
 
-  // --- 모달 내 기존 일정 목록 렌더링 ---
   function renderModalEventList(dateStr) {
     const listContainer = document.getElementById('modalEventList');
     const countBadge = document.getElementById('eventCountBadge');
@@ -1377,7 +1385,6 @@
     });
   }
 
-  // --- 교대 근무 및 달력 렌더링 로직 ---
   let currentDate = new Date();
   let today = new Date();
   let pickerYear = new Date().getFullYear();
@@ -1448,7 +1455,7 @@
     sessionStorage.setItem('currentYear', currentDate.getFullYear());
     sessionStorage.setItem('currentMonth', currentDate.getMonth());
     renderCalendar();
-    if (gapi.client && gapi.client.getToken() !== null) {
+    if (isGoogleConnected()) {
       fetchAndRenderGoogleEvents();
     }
   }
@@ -1675,13 +1682,11 @@
         cell.appendChild(bigTag);
       }
 
-      // 다중 메모/일정 배지 표시
       const dayEvents = getEventsForDate(dateString);
       if (dayEvents.length > 0) {
         const memoListEl = document.createElement('div');
         memoListEl.className = 'cell-memo-list';
 
-        // 전체조 보기일 때는 칸이 좁으므로 최대 1개 + 외 N건, 특정 조 선택 시 최대 2개 + 외 N건 표시
         const maxVisible = (myTeam === 0) ? 1 : 2;
         const visibleEvents = dayEvents.slice(0, maxVisible);
 
@@ -1723,10 +1728,8 @@
       holiEl.style.display = 'none';
     }
 
-    // 기존 일정 목록 렌더링
     renderModalEventList(dateStr);
 
-    // 새 일정 입력 폼 초기화
     selectedStartDate = dateStr;
     selectedEndDate = dateStr;
     updateDateFieldsDisplay();
@@ -1771,7 +1774,7 @@
         sessionStorage.setItem('currentYear', currentDate.getFullYear());
         sessionStorage.setItem('currentMonth', currentDate.getMonth());
         renderCalendar();
-        if (gapi.client && gapi.client.getToken() !== null) {
+        if (isGoogleConnected()) {
           fetchAndRenderGoogleEvents();
         }
         closeModal('monthPickerModal');
@@ -1787,7 +1790,7 @@
     sessionStorage.setItem('currentYear', currentDate.getFullYear());
     sessionStorage.setItem('currentMonth', currentDate.getMonth());
     renderCalendar();
-    if (gapi.client && gapi.client.getToken() !== null) {
+    if (isGoogleConnected()) {
       fetchAndRenderGoogleEvents();
     }
     closeModal('monthPickerModal');
@@ -1811,6 +1814,10 @@
     }
     const savedTeam = localStorage.getItem('savedMyTeam');
     if (savedTeam !== null) document.getElementById('myTeam').value = savedTeam;
+
+    if (isGoogleConnected()) {
+      setLinkedButtonState(true);
+    }
 
     renderCalendar();
   }
