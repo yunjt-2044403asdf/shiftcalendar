@@ -19,7 +19,7 @@
   <style>
     :root {
       --bg-color: #f4f6f9;       
-      --card-bg: #ffffff;          
+      --card-bg: #ffffff;         
       --text-color: #333333;
       --primary-color: #4A90E2;   
       --holiday-color: #d9534f;   
@@ -171,7 +171,7 @@
     .day-header:nth-child(7) { color: #0275d8; }
 
     .cell {
-      height: 115px;
+      height: 92px;
       background: #fff;
       border: 1px solid #eef;
       border-radius: 6px;
@@ -1837,22 +1837,18 @@
         const memoListEl = document.createElement('div');
         memoListEl.className = 'cell-memo-list';
 
-        const maxVisible = (myTeam === 0) ? 1 : 2;
-        const visibleEvents = dayEvents.slice(0, maxVisible);
+        const firstEvent = dayEvents[0];
+        const memoBadge = document.createElement('div');
+        memoBadge.classList.add('cell-memo-badge');
+        if (firstEvent.isGoogle) memoBadge.classList.add('google-badge');
+        const prefix = firstEvent.isAllDay ? '📝' : `⏰${firstEvent.startTime}`;
+        memoBadge.innerText = `${prefix} ${firstEvent.title}`;
+        memoListEl.appendChild(memoBadge);
 
-        visibleEvents.forEach(ev => {
-          const memoBadge = document.createElement('div');
-          memoBadge.classList.add('cell-memo-badge');
-          if (ev.isGoogle) memoBadge.classList.add('google-badge');
-          const prefix = ev.isAllDay ? '📝' : `⏰${ev.startTime}`;
-          memoBadge.innerText = `${prefix} ${ev.title}`;
-          memoListEl.appendChild(memoBadge);
-        });
-
-        if (dayEvents.length > maxVisible) {
+        if (dayEvents.length > 1) {
           const moreEl = document.createElement('div');
           moreEl.className = 'cell-memo-more';
-          moreEl.innerText = `+${dayEvents.length - maxVisible}건 더보기`;
+          moreEl.innerText = `+${dayEvents.length - 1}건 더보기`;
           memoListEl.appendChild(moreEl);
         }
 
