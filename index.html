@@ -171,7 +171,7 @@
     .day-header:nth-child(7) { color: #0275d8; }
 
     .cell {
-      height: 124px;
+      height: 92px;
       background: #fff;
       border: 1px solid #eef;
       border-radius: 6px;
@@ -181,6 +181,10 @@
       position: relative;
       overflow: hidden;
       cursor: pointer;
+    }
+
+    .cell.has-memo {
+      height: 128px;
     }
 
     .cell .date-num {
@@ -650,7 +654,8 @@
       h1 { font-size: 1.05rem; margin-bottom: 6px; }
       .config-panel { padding: 6px; }
       .calendar-grid { gap: 2px; }
-      .cell { height: 96px; padding: 1px 2px; }
+      .cell { height: 74px; padding: 1px 2px; }
+      .cell.has-memo { height: 102px; }
       .date-label { font-size: 0.8rem; }
       .holiday-name { font-size: 0.48rem; padding: 0 2px; }
       .shift-tag { font-size: 0.55rem; padding: 0 2px; margin-top: 1px; height: 12px; }
@@ -1834,6 +1839,7 @@
 
       const dayEvents = getEventsForDate(dateString);
       if (dayEvents.length > 0) {
+        cell.classList.add('has-memo');
         const memoListEl = document.createElement('div');
         memoListEl.className = 'cell-memo-list';
 
