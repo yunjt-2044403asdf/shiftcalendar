@@ -951,7 +951,7 @@
       }
       const expiresAt = Date.now() + (resp.expires_in * 1000);
       localStorage.setItem('g_access_token', resp.access_token);
-      localStorage.setItem('g_token_expires_at', expiresAt);
+      localStorage.setItem('g_token_expires_at', String(expiresAt));
       if (typeof gapi !== 'undefined' && gapi.client) {
         gapi.client.setToken({ access_token: resp.access_token });
       }
@@ -1032,7 +1032,7 @@
       }
       const expiresAt = Date.now() + (resp.expires_in * 1000);
       localStorage.setItem('g_access_token', resp.access_token);
-      localStorage.setItem('g_token_expires_at', expiresAt);
+      localStorage.setItem('g_token_expires_at', String(expiresAt));
       if (typeof gapi !== 'undefined' && gapi.client) {
         gapi.client.setToken({ access_token: resp.access_token });
       }
