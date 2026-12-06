@@ -1838,11 +1838,13 @@
         memoListEl.className = 'cell-memo-list';
 
         const firstEvent = dayEvents[0];
+        const firstLine = String(firstEvent.title || '').split(/\r?\n/)[0].trim();
+
         const memoBadge = document.createElement('div');
         memoBadge.classList.add('cell-memo-badge');
         if (firstEvent.isGoogle) memoBadge.classList.add('google-badge');
         const prefix = firstEvent.isAllDay ? '📝' : `⏰${firstEvent.startTime}`;
-        memoBadge.innerText = `${prefix} ${firstEvent.title}`;
+        memoBadge.innerText = `${prefix} ${firstLine}`;
         memoListEl.appendChild(memoBadge);
 
         if (dayEvents.length > 1) {
